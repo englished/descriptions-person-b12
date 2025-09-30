@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mastering Descriptions: Bringing People to Life!</title>
+    <style>
+        :root {
+            --primary-color: #005a9c;
+            --secondary-color: #fdb913;
+            --light-bg: #f4f8fa;
+            --dark-text: #333;
+            --light-text: #fff;
+            --border-color: #ddd;
+            --success-color: #28a745;
+            --error-color: #dc3545;
+            --shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            color: var(--dark-text);
+            background-color: var(--light-bg);
+            margin: 0;
+            padding: 0;
+            position: relative;
+            min-height: 100vh;
+            padding-bottom: 60px; /* Footer height */
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+
+        h1, h2, h3 { color: var(--primary-color); }
+        h1 { font-size: 2.3em; text-align: center; border-bottom: 2px solid var(--secondary-color); padding-bottom: 10px; margin-bottom: 5px; }
+        .credit-line { text-align: center; font-style: italic; color: #555; margin-top: 0; }
+        h2 { font-size: 1.8em; margin-top: 40px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px;}
+        h3 { font-size: 1.3em; margin-top: 30px;}
+
+        header p { text-align: center; font-size: 1.1em; }
+        section { background-color: #fff; padding: 25px; margin-bottom: 25px; border-radius: 8px; box-shadow: var(--shadow); }
+        .flex-container { display: flex; gap: 25px; align-items: flex-start; }
+        .flex-container > div { flex: 1; }
+        .olga-img { max-width: 150px; border-radius: 50%; border: 4px solid var(--secondary-color); box-shadow: var(--shadow); margin: 0 auto; display: block; }
+        
+        .highlight { background-color: #fdb9134d; padding: 2px 4px; border-radius: 4px; cursor: help; position: relative; }
+        .tooltip { visibility: hidden; width: 200px; background-color: var(--dark-text); color: var(--light-text); text-align: center; border-radius: 6px; padding: 8px; position: absolute; z-index: 1; bottom: 125%; left: 50%; margin-left: -100px; opacity: 0; transition: opacity 0.3s; font-size: 0.9em; }
+        .highlight:hover .tooltip { visibility: visible; opacity: 1; }
+
+        .mind-map { display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; padding: 20px; }
+        .bubble-container { text-align: center; }
+        .bubble { background-color: var(--primary-color); color: var(--light-text); padding: 15px 25px; border-radius: 30px; cursor: pointer; transition: transform 0.2s, background-color 0.2s; text-align: center; }
+        .bubble:hover { transform: scale(1.05); background-color: #004b80; }
+        .note-area { display: none; width: 100%; box-sizing: border-box; margin-top: 10px; padding: 10px; border-radius: 5px; border: 1px solid var(--border-color); resize: vertical; }
+
+        /* Adjective Match-Up Styles */
+        .drag-drop-area { border: 2px dashed var(--border-color); padding: 20px; border-radius: 8px; }
+        .word-bank { padding: 15px; background-color: var(--light-bg); border-radius: 8px; margin-top: 15px; display: flex; flex-wrap: wrap; gap: 10px; min-height: 40px; }
+        .draggable { background-color: var(--secondary-color); color: var(--dark-text); padding: 5px 10px; border-radius: 5px; cursor: grab; user-select: none; touch-action: none; }
+        .draggable:active { cursor: grabbing; }
+        .droppable { display: inline-block; position: relative; min-width: 90px; height: 30px; background-color: #e9e9e9; border: 1px solid #ccc; border-radius: 5px; text-align: center; line-height: 30px; vertical-align: middle; padding: 0 5px; }
+        .droppable.correct-drop { border: 2px solid var(--success-color); }
+        .droppable.incorrect-drop { border: 2px solid var(--error-color); }
+        .droppable::after { content: ''; font-weight: bold; position: absolute; right: -20px; top: 50%; transform: translateY(-50%); }
+        .droppable.correct-drop::after { content: '✓'; color: var(--success-color); }
+        .droppable.incorrect-drop::after { content: '✗'; color: var(--error-color); }
+        .dragging { opacity: 0.5; }
+        .touch-ghost { position: absolute; z-index: 1000; pointer-events: none; }
+
+        .quiz-item { margin-bottom: 25px; }
+        .quiz ul { list-style-type: none; padding: 0; }
+        .quiz li { margin: 10px 0; padding: 10px; border: 1px solid var(--border-color); border-radius: 5px; cursor: pointer; transition: background-color 0.2s; }
+        .quiz li:hover { background-color: #f0f0f0; }
+        .quiz-feedback { margin-top: 10px; font-weight: bold; display: none; }
+        .correct { border-color: var(--success-color); background-color: #e9f7ec !important; }
+        .incorrect { border-color: var(--error-color); background-color: #fcebeb !important; }
+        
+        #paragraph-container { border: 2px dashed var(--border-color); padding: 10px; border-radius: 8px; min-height: 200px; }
+        .paragraph-block { background-color: var(--light-bg); padding: 15px; border: 1px solid var(--border-color); border-left: 5px solid var(--primary-color); margin-bottom: 10px; border-radius: 5px; cursor: grab; user-select: none; touch-action: none; }
+        .paragraph-block:active { cursor: grabbing; }
+        
+        #final-work-textarea { width: 100%; min-height: 300px; padding: 15px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 1em; resize: vertical; box-sizing: border-box; }
+        #checklist ul { list-style-type: none; padding: 0; }
+        #checklist li { margin-bottom: 10px; }
+        #checklist label { margin-left: 8px; }
+        
+        button { background-color: var(--primary-color); color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-size: 1em; margin-top: 15px; transition: background-color 0.2s; }
+        button:hover { background-color: #004b80; }
+        .print-button { background-color: var(--success-color); }
+        .print-button:hover { background-color: #218838; }
+
+        footer { position: absolute; bottom: 0; width: 100%; background-color: var(--primary-color); color: var(--light-text); text-align: center; padding: 10px 0; font-size: 0.9em; }
+
+        @media (max-width: 768px) {
+            .flex-container { flex-direction: column; }
+            h1 { font-size: 1.8em; }
+            body { padding-bottom: 80px; } /* Adjust for footer */
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Mastering Descriptions: Bringing People to Life! ✍️</h1>
+        <p class="credit-line">Created by Panagiotis Domvros, English and Drama Teacher</p>
+        <p>Ready to make your writing more vivid and interesting? Let's learn how to describe people so your reader feels like they know them!</p>
+    </header>
+
+    <section>
+        <h2>Meeting Olga</h2>
+        <div class="flex-container">
+            <div><img src="olga.jpg" alt="A photo of Olga" class="olga-img"></div>
+            <div>
+                <p>...I want to tell you about a new friend of mine. Her name is Olga she is my age and we're in the same class. As you can see from the photo, she's got <span class="highlight">long fair hair<span class="tooltip">Uses specific details.</span></span>, <span class="highlight">brown eyes<span class="tooltip">Specifics make her real.</span></span> and a <span class="highlight">friendly face<span class="tooltip">Suggests personality.</span></span> with a beautiful smile. She's not very tall but she's <span class="highlight">slim and fit<span class="tooltip">Clear body type.</span></span>.</p>
+                <p>I met her on the first day of school. I went and talked to her when I realised she was new. Before she moved to my town, Olga lived in Kiev- that's in the Ukraine. Her parents are very <span class="highlight">likeable and friendly<span class="tooltip">Builds a positive impression.</span></span>. Her dad has got a business here and her mum works in a supermarket. Her brother is called Alex and he's just like my own brother: funny!</p>
+                <p>Olga and I sit together in class. She's very good at maths - not like me! I help her with her Greek when she doesn't understand something. We do many things together. We listen to the same kind of music.</p>
+                <p>When she first came to school, some boys in the class made fun of her, which was not so nice. But she talks to everyone, even to those horrible boys. She's a <span class="highlight">very friendly person<span class="tooltip">Clear character statement with an example.</span></span> and we really understand each other. When I'm sad, she knows I need somebody to talk to and she's always there for me! Sometimes she is a <span class="highlight">bit shy<span class="tooltip">Shows a more complex personality.</span></span> but so am I. Olga may not be from Greece but I don't care because we have a lot of things in common and it's never boring when we're together. I like her very much. She's great! I'm really glad that I met her.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2>Module 1: Brainstorming Your Ideas</h2>
+        <p>Before you write, get organized! Think of a person you know and add your notes to the bubbles below. Click on a bubble to start typing.</p>
+        <div id="mind-map-notes" class="mind-map">
+            <div class="bubble-container"><div class="bubble" onclick="toggleNote('note1')">Size and Body</div><textarea id="note1" class="note-area" placeholder="e.g., tall and strong..."></textarea></div>
+            <div class="bubble-container"><div class="bubble" onclick="toggleNote('note2')">Physical Details</div><textarea id="note2" class="note-area" placeholder="e.g., curly red hair..."></textarea></div>
+            <div class="bubble-container"><div class="bubble" onclick="toggleNote('note3')">Interests</div><textarea id="note3" class="note-area" placeholder="e.g., loves playing guitar..."></textarea></div>
+            <div class="bubble-container"><div class="bubble" onclick="toggleNote('note4')">Character Details</div><textarea id="note4" class="note-area" placeholder="e.g., very funny, kind..."></textarea></div>
+            <div class="bubble-container"><div class="bubble" onclick="toggleNote('note5')">A Special Incident</div><textarea id="note5" class="note-area" placeholder="e.g., the time we got lost..."></textarea></div>
+            <div class="bubble-container"><div class="bubble" onclick="toggleNote('note6')">General Impression</div><textarea id="note6" class="note-area" placeholder="e.g., my most reliable friend..."></textarea></div>
+        </div>
+        <button onclick="printNotes()" class="print-button">Print Notes to PDF</button>
+    </section>
+
+    <section>
+        <h2>Module 2: The Power of Adjectives & Actions</h2>
+        <h3>Activity 1: Adjective Match-Up</h3>
+        <p>Make these descriptions more interesting! Drag the adjectives into the blanks, then click "Check Adjectives".</p>
+        <div class="drag-drop-area">
+            <p>He has <span class="droppable" data-correct-id="adj-wavy"></span> hair and <span class="droppable" data-correct-id="adj-sparkling"></span> eyes. He has a <span class="droppable" data-correct-id="adj-warm"></span> smile. He is a <span class="droppable" data-correct-id="adj-caring"></span> person.</p>
+            <p>She told a <span class="droppable" data-correct-id="adj-thrilling"></span> story with a <span class="droppable" data-correct-id="adj-calm"></span> voice, showing her <span class="droppable" data-correct-id="adj-creative"></span> personality.</p>
+            <p>They live in a <span class="droppable" data-correct-id="adj-cozy"></span> house on a <span class="droppable" data-correct-id="adj-quiet"></span> street, and are known for their <span class="droppable" data-correct-id="adj-generous"></span> hospitality.</p>
+        </div>
+        <div id="word-bank-1" class="word-bank">
+            <span id="adj-warm" class="draggable" draggable="true">warm</span>
+            <span id="adj-sparkling" class="draggable" draggable="true">sparkling</span>
+            <span id="adj-caring" class="draggable" draggable="true">caring</span>
+            <span id="adj-wavy" class="draggable" draggable="true">wavy</span>
+            <span id="adj-thrilling" class="draggable" draggable="true">thrilling</span>
+            <span id="adj-calm" class="draggable" draggable="true">calm</span>
+            <span id="adj-creative" class="draggable" draggable="true">creative</span>
+            <span id="adj-cozy" class="draggable" draggable="true">cozy</span>
+            <span id="adj-quiet" class="draggable" draggable="true">quiet</span>
+            <span id="adj-generous" class="draggable" draggable="true">generous</span>
+        </div>
+        <button onclick="checkAdjectives()">Check Adjectives</button>
+
+        <h3>Activity 2: "Show, Don't Tell" Quiz</h3>
+        <p>Good writers *show* character through actions. Choose the sentence that best *shows* the character trait.</p>
+        <div class="quiz">
+            <div class="quiz-item" id="quiz-1"><strong>Which sentence best *shows* someone is generous?</strong><ul><li onclick="selectAnswer('quiz-1', false)">A) He is a very generous person.</li><li onclick="selectAnswer('quiz-1', true)">B) He always shares his lunch with friends who forgot theirs.</li></ul><p class="quiz-feedback"></p></div>
+            <div class="quiz-item" id="quiz-2"><strong>Which sentence best *shows* someone is brave?</strong><ul><li onclick="selectAnswer('quiz-2', true)">A) She was the only one who spoke up against the bully.</li><li onclick="selectAnswer('quiz-2', false)">B) She is very brave.</li></ul><p class="quiz-feedback"></p></div>
+            <div class="quiz-item" id="quiz-3"><strong>Which sentence best *shows* someone is nervous?</strong><ul><li onclick="selectAnswer('quiz-3', false)">A) He felt nervous before his speech.</li><li onclick="selectAnswer('quiz-3', true)">B) He kept tapping his foot and checking his watch.</li></ul><p class="quiz-feedback"></p></div>
+            <div class="quiz-item" id="quiz-4"><strong>Which sentence best *shows* someone is funny?</strong><ul><li onclick="selectAnswer('quiz-4', true)">A) She told a story so well that everyone in the room was laughing.</li><li onclick="selectAnswer('quiz-4', false)">B) She has a great sense of humor.</li></ul><p class="quiz-feedback"></p></div>
+            <div class="quiz-item" id="quiz-5"><strong>Which sentence best *shows* someone is intelligent?</strong><ul><li onclick="selectAnswer('quiz-5', false)">A) He is very smart.</li><li onclick="selectAnswer('quiz-5', true)">B) He could solve the complex puzzle in under a minute.</li></ul><p class="quiz-feedback"></p></div>
+            <div class="quiz-item" id="quiz-6"><strong>Which sentence best *shows* someone is kind?</strong><ul><li onclick="selectAnswer('quiz-6', true)">A) She stopped to help the tourist who was lost.</li><li onclick="selectAnswer('quiz-6', false)">B) She is known for her kindness.</li></ul><p class="quiz-feedback"></p></div>
+            <div class="quiz-item" id="quiz-7"><strong>Which sentence best *shows* someone is sad?</strong><ul><li onclick="selectAnswer('quiz-7', false)">A) The news made her feel sad.</li><li onclick="selectAnswer('quiz-7', true)">B) Her eyes were red and she barely spoke a word all evening.</li></ul><p class="quiz-feedback"></p></div>
+            <div class="quiz-item" id="quiz-8"><strong>Which sentence best *shows* someone is excited?</strong><ul><li onclick="selectAnswer('quiz-8', true)">A) He was bouncing on his toes and couldn't stop smiling.</li><li onclick="selectAnswer('quiz-8', false)">B) He was excited about the trip.</li></ul><p class="quiz-feedback"></p></div>
+            <div class="quiz-item" id="quiz-9"><strong>Which sentence best *shows* someone is lazy?</strong><ul><li onclick="selectAnswer('quiz-9', false)">A) He is quite lazy on weekends.</li><li onclick="selectAnswer('quiz-9', true)">B) He spent the entire day on the sofa, flipping through channels.</li></ul><p class="quiz-feedback"></p></div>
+            <div class="quiz-item" id="quiz-10"><strong>Which sentence best *shows* someone is curious?</strong><ul><li onclick="selectAnswer('quiz-10', true)">A) She opened the old box to see what was inside.</li><li onclick="selectAnswer('quiz-10', false)">B) She has a curious nature.</li></ul><p class="quiz-feedback"></p></div>
+        </div>
+    </section>
+
+    <section>
+        <h2>Module 3: Structuring Your Paragraphs</h2>
+        <p>The paragraphs describing Uncle Marco are mixed up! Drag them into a logical order (e.g., Introduction -> Appearance -> Personality/Actions -> Conclusion).</p>
+        <div id="paragraph-container"></div>
+        <button onclick="checkParagraphOrder()">Check Order</button>
+        <p id="paragraph-feedback"></p>
+    </section>
+
+    <section>
+        <h2>Final Challenge: Creative Writing Competition</h2>
+        <p>Now it's your turn to write! Describe an interesting person you know or a person who makes you happy. Use the checklist to help you.</p>
+        <div class="flex-container" id="writing-challenge">
+            <div><textarea id="final-work-textarea" placeholder="Start writing your description here..."></textarea></div>
+            <div id="checklist">
+                <h3>Writer's Checklist</h3>
+                <ul>
+                    <li><input type="checkbox" id="c1"><label for="c1">Did I create an interesting beginning?</label></li>
+                    <li><input type="checkbox" id="c2"><label for="c2">Did I describe their appearance?</label></li>
+                    <li><input type="checkbox" id="c3"><label for="c3">Did I describe their character?</label></li>
+                    <li><input type="checkbox" id="c4"><label for="c4">Did I use vivid adjectives?</label></li>
+                    <li><input type="checkbox" id="c5"><label for="c5">Did I organize my ideas into paragraphs?</label></li>
+                    <li><input type="checkbox" id="c6"><label for="c6">Did I mention a specific memory?</label></li>
+                    <li><input type="checkbox" id="c7"><label for="c7">Did I write an interesting ending?</label></li>
+                </ul>
+            </div>
+        </div>
+        <button onclick="printFinalWork()" class="print-button">Print Your Work to PDF</button>
+    </section>
+
+</div>
+
+<footer>
+    ✨✍️ Created by Panagiotis Domvros, English and Drama Teacher, All Rights Reserved ✍️✨
+</footer>
+
+
+<script>
+    // Module 1: Mind Map
+    function toggleNote(id) {
+        const noteArea = document.getElementById(id);
+        noteArea.style.display = (noteArea.style.display === "block") ? "none" : "block";
+        if (noteArea.style.display === "block") noteArea.focus();
+    }
+
+    // Module 2: Quiz
+    function selectAnswer(quizId, isCorrect) {
+        const quizDiv = document.getElementById(quizId);
+        const feedbackP = quizDiv.querySelector('.quiz-feedback');
+        const options = quizDiv.querySelectorAll('li');
+        options.forEach(li => li.classList.remove('correct', 'incorrect'));
+        const selectedLi = event.target.closest('li');
+        feedbackP.style.display = 'block';
+        if (isCorrect) {
+            selectedLi.classList.add('correct');
+            feedbackP.textContent = "Correct! Showing actions is much more powerful.";
+            feedbackP.style.color = 'var(--success-color)';
+        } else {
+            selectedLi.classList.add('incorrect');
+            feedbackP.textContent = "Not quite. This sentence just 'tells'. Try to 'show' with an example.";
+            feedbackP.style.color = 'var(--error-color)';
+        }
+    }
+
+    // Module 2, Activity 1: Adjective Check
+    function checkAdjectives() {
+        const droppables = document.querySelectorAll('.droppable');
+        droppables.forEach(dropZone => {
+            const droppedEl = dropZone.querySelector('.draggable');
+            dropZone.classList.remove('correct-drop', 'incorrect-drop');
+            if (droppedEl) {
+                if (droppedEl.id === dropZone.dataset.correctId) {
+                    dropZone.classList.add('correct-drop');
+                } else {
+                    dropZone.classList.add('incorrect-drop');
+                }
+            }
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        // Universal Drag and Drop Setup
+        setupUniversalDragAndDrop();
+
+        // Module 3: Paragraph Scramble
+        setupParagraphScramble();
+    });
+    
+    // Universal Drag and Drop for Mouse and Touch
+    function setupUniversalDragAndDrop() {
+        let draggedElement = null;
+        let ghostElement = null;
+
+        // Mouse events (for PC)
+        document.addEventListener('dragstart', e => {
+            if (e.target.matches('.draggable, .paragraph-block')) {
+                draggedElement = e.target;
+                setTimeout(() => e.target.classList.add('dragging'), 0);
+            }
+        });
+
+        document.addEventListener('dragend', e => {
+            if (draggedElement) {
+                draggedElement.classList.remove('dragging');
+                draggedElement = null;
+            }
+        });
+
+        // Touch events (for mobile/smartboard)
+        document.addEventListener('touchstart', e => {
+            if (e.target.matches('.draggable, .paragraph-block')) {
+                draggedElement = e.target;
+                draggedElement.classList.add('dragging');
+
+                // Create a "ghost" element to show what's being dragged
+                ghostElement = draggedElement.cloneNode(true);
+                ghostElement.classList.add('touch-ghost');
+                document.body.appendChild(ghostElement);
+                moveGhost(e.touches[0]);
+            }
+        }, { passive: false });
+
+        document.addEventListener('touchmove', e => {
+            if (draggedElement) {
+                e.preventDefault(); // Prevent scrolling while dragging
+                moveGhost(e.touches[0]);
+                
+                // For paragraph reordering during touch drag
+                if (draggedElement.matches('.paragraph-block')) {
+                    const container = document.getElementById('paragraph-container');
+                    const afterElement = getDragAfterElement(container, e.touches[0].clientY);
+                    if (afterElement == null) {
+                        container.appendChild(draggedElement);
+                    } else {
+                        container.insertBefore(draggedElement, afterElement);
+                    }
+                }
+            }
+        }, { passive: false });
+
+        document.addEventListener('touchend', e => {
+            if (draggedElement) {
+                if (ghostElement) {
+                    ghostElement.remove();
+                    ghostElement = null;
+                }
+                
+                // Find drop target for adjectives
+                const touch = e.changedTouches[0];
+                const dropTarget = document.elementFromPoint(touch.clientX, touch.clientY);
+
+                if (draggedElement.matches('.draggable')) {
+                    handleAdjectiveDrop(dropTarget);
+                }
+                
+                draggedElement.classList.remove('dragging');
+                draggedElement = null;
+            }
+        });
+
+        function moveGhost(touch) {
+            if (ghostElement) {
+                ghostElement.style.left = `${touch.pageX - ghostElement.offsetWidth / 2}px`;
+                ghostElement.style.top = `${touch.pageY - ghostElement.offsetHeight / 2}px`;
+            }
+        }
+
+        function handleAdjectiveDrop(dropTarget) {
+            const droppable = dropTarget ? dropTarget.closest('.droppable') : null;
+            const wordBank = dropTarget ? dropTarget.closest('.word-bank') : null;
+
+            if (droppable && droppable.children.length === 0) {
+                droppable.appendChild(draggedElement);
+            } else if (wordBank) {
+                wordBank.appendChild(draggedElement);
+                if(droppable) droppable.classList.remove('correct-drop', 'incorrect-drop');
+            }
+        }
+
+        // Drop Listeners (for mouse)
+        document.querySelectorAll('.droppable, .word-bank').forEach(zone => {
+            zone.addEventListener('dragover', e => e.preventDefault());
+            zone.addEventListener('drop', e => {
+                e.preventDefault();
+                if (draggedElement && draggedElement.matches('.draggable')) {
+                     if(zone.matches('.droppable') && zone.children.length > 0) return; // Prevent dropping on a full slot
+                     zone.appendChild(draggedElement);
+                }
+            });
+        });
+    }
+
+
+    // Module 3: Paragraph Scramble
+    const paragraphsData = [
+        { id: 1, text: "Of all my relatives, my Uncle Marco is easily the most memorable. He’s the kind of person who fills a room with energy the moment he walks in." },
+        { id: 2, text: "He’s a tall, broad-shouldered man with a booming laugh and kind eyes that crinkle at the corners. He always wears a worn-out leather jacket, no matter the season, which he says holds all his best stories." },
+        { id: 3, text: "What really makes him special, though, is his incredible generosity. I’ll never forget the time he drove three hours in a rainstorm just to help me fix a flat tire, arriving with a smile and a box of warm pizza." },
+        { id: 4, text: "He taught me that being there for people is what matters most, and his actions, more than any words, have always stuck with me." }
+    ];
+    const correctParagraphOrder = [1, 2, 3, 4];
+
+    function setupParagraphScramble() {
+        const container = document.getElementById('paragraph-container');
+        let shuffled;
+        
+        do {
+            shuffled = [...paragraphsData].sort(() => Math.random() - 0.5);
+        } while (JSON.stringify(shuffled.map(p => p.id)) === JSON.stringify(correctParagraphOrder));
+
+        shuffled.forEach(p => {
+            const div = document.createElement('div');
+            div.className = 'paragraph-block';
+            div.textContent = p.text;
+            div.dataset.id = p.id;
+            div.draggable = true;
+            container.appendChild(div);
+});
+
+        container.addEventListener('dragover', e => {
+            e.preventDefault();
+            const afterElement = getDragAfterElement(container, e.clientY);
+            const draggable = document.querySelector('.paragraph-block.dragging');
+            if (draggable) {
+                if (afterElement == null) {
+                    container.appendChild(draggable);
+                } else {
+                    container.insertBefore(draggable, afterElement);
+                }
+            }
+        });
+    }
+    
+    function getDragAfterElement(container, y) {
+        const draggableElements = [...container.querySelectorAll('.paragraph-block:not(.dragging)')];
+        return draggableElements.reduce((closest, child) => {
+            const box = child.getBoundingClientRect();
+            const offset = y - box.top - box.height / 2;
+            if (offset < 0 && offset > closest.offset) {
+                return { offset, element: child };
+            } else {
+                return closest;
+            }
+        }, { offset: Number.NEGATIVE_INFINITY }).element;
+    }
+
+    function checkParagraphOrder() {
+        const container = document.getElementById('paragraph-container');
+        const currentOrder = Array.from(container.children).map(child => parseInt(child.dataset.id));
+        const feedback = document.getElementById('paragraph-feedback');
+        if (JSON.stringify(currentOrder) === JSON.stringify(correctParagraphOrder)) {
+            feedback.textContent = "Excellent! That's a perfect, logical order.";
+            feedback.style.color = 'var(--success-color)';
+        } else {
+            feedback.textContent = "Not quite the right order. Think about what information should come first. Try again!";
+            feedback.style.color = 'var(--error-color)';
+        }
+    }
+
+    // Print Functions
+    function printNotes() {
+        let content = "<h1>My Brainstorming Notes</h1>";
+        const noteContainers = document.querySelectorAll('#mind-map-notes .bubble-container');
+        let hasNotes = false;
+        noteContainers.forEach(container => {
+            const title = container.querySelector('.bubble').textContent;
+            const text = container.querySelector('.note-area').value;
+            if (text.trim() !== '') {
+                hasNotes = true;
+                content += `<h2>${title}</h2><p>${text.replace(/\n/g, '<br>')}</p>`;
+            }
+        });
+        if (!hasNotes) {
+            alert("You haven't written any notes to print!");
+            return;
+        }
+        printContent(content);
+    }
+
+    function printFinalWork() {
+        const text = document.getElementById('final-work-textarea').value;
+        if (text.trim() === '') {
+            alert("You haven't written anything in the final challenge to print!");
+            return;
+        }
+        let content = "<h1>My Creative Writing Work</h1>";
+        content += `<p>${text.replace(/\n/g, '<br>')}</p>`;
+        printContent(content);
+    }
+
+    function printContent(content) {
+        const printWindow = window.open('', '_blank');
+        printWindow.document.write('<html><head><title>Print</title>');
+        printWindow.document.write('<style> body { font-family: Georgia, serif; line-height: 1.5; margin: 40px; } h1 { font-family: Arial, sans-serif; color: #333; border-bottom: 2px solid #ccc; padding-bottom: 10px; } h2 { font-family: Arial, sans-serif; color: #555; } p { text-align: justify; } </style>');
+        printWindow.document.write('</head><body>');
+        printWindow.document.write(content);
+        printWindow.document.write('</body></html>');
+        printWindow.document.close();
+        printWindow.focus();
+        printWindow.print();
+        printWindow.close();
+    }
+</script>
+
+</body>
+</html>
